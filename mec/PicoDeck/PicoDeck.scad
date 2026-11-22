@@ -52,6 +52,11 @@ btn_pitch = 24;
 enc_d   = 7.3;
 enc_s   = 36;
 enc_pitch = 44;
+// Beschriftung
+lbl_size    = 3.5;     // Texthoehe
+lbl_depth   = 0.6;   // Erhebung ueber der Oberflaeche
+lbl_enc_off = 11;    // Abstand Text unter der Encoder-Achse (Richtung Vorderkante)
+lbl_ch_z     = 15;    // Hoehe der "CH"-Beschriftung auf der Frontwand (Textmitte)
 // OLED 0.96" 128x64 laut Datenblatt: Platine 27.3 x 27.3 (+-0.5), aktive Flaeche 21.74 x 10.86,
 // 4 Loecher 2.5 mm im Raster 20.7 x 23.2. Das Modul sitzt mit dem Pinheader zur Rueckseite (hoeheres s).
 oled_s      = 60;
@@ -125,6 +130,7 @@ module top()
         usb_cutout();
     }
     oled_frame();
+    labels();
 }
 
 // Stege von jedem Schraubdom zur naechsten Seitenwand (x) und zur Front-/Rueckwand (y)
@@ -172,6 +178,37 @@ module controls_cut()
     on_slope(oled_s, W / 2)
         translate([0, oled_win_dy, 0])
             cube([oled_win[0], oled_win[1], 20], center = true);
+}
+
+// Beschriftung (erhaben): Amp/Off/Flt und time/trig/pre unter den Encodern, CH auf der Frontwand
+module labels()
+{
+    emboss_label("Amp/Off/Flt",   enc_s - lbl_enc_off, W / 2 - enc_pitch / 2);
+    emboss_label("time/trig/pre", enc_s - lbl_enc_off, W / 2 + enc_pitch / 2);
+    // Frontwand (liest man von vorne): CH unter Taster 1, trig CH unter Taster 3, run/stop unter Taster 4
+    front_label("CH",       W / 2 - 1.5 * btn_pitch);
+    front_label("trig CH",  W / 2 + 0.5 * btn_pitch);
+    front_label("run/stop", W / 2 + 1.5 * btn_pitch);
+}
+
+// Text erhaben auf der senkrechten Frontwand, mittig bei x
+module front_label(txt, x)
+{
+    translate([x, 0.3, lbl_ch_z])
+        rotate([90, 0, 0])
+            linear_extrude(lbl_depth + 0.3)
+                text(txt, size = lbl_size, halign = "center", valign = "center",
+                     font = "Liberation Sans:style=Bold");
+}
+
+// Text, mittig bei Abstand s von der Vorderkante, erhaben auf der Schraege
+module emboss_label(txt, s, x)
+{
+    on_slope(s, x)
+        translate([0, 0, -0.3])
+            linear_extrude(lbl_depth + 0.3)
+                text(txt, size = lbl_size, halign = "center", valign = "center",
+                     font = "Liberation Sans:style=Bold");
 }
 
 // Hoehe der Mitte der USB-Buchse ueber der Bodenplatte

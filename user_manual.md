@@ -28,12 +28,20 @@ software are needed.
   |    CH 1            AMP           TIME      |
   |                                            |
   |        (ENC1)                (ENC2)        |
+  |     Amp/Off/Flt          time/trig/pre     |
   |                                            |
   |     (BTN1)   (BTN2)   (BTN3)    (BTN4)     |
   +--------------------------------------------+
+  |   CH               trig CH     run/stop    |
+  +--------------------------------------------+
 ```
 
-- **Encoder 1** (left) adjusts the settings of the current channel.
+The housing carries raised labels: `Amp/Off/Flt` and `time/trig/pre` below the
+two encoders (the modes you cycle by pressing them), and `CH`, `trig CH` and
+`run/stop` on the front wall below buttons 1, 3 and 4. What each button
+actually sends is listed under [Buttons](#buttons).
+
+- **Encoder 1** (left) adjusts the voltage of the current channel.
 - **Encoder 2** (right) adjusts time base, trigger level and pre-trigger.
 - **Buttons 1-4** (bottom row) send single keys or switch the channel.
 
