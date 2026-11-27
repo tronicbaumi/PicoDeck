@@ -54,7 +54,7 @@ enc_s   = 36;
 enc_pitch = 44;
 // Beschriftung
 lbl_size    = 3.5;     // Texthoehe
-lbl_depth   = 0.6;   // Erhebung ueber der Oberflaeche
+lbl_depth   = 0.7;   // Gravurtiefe (Text vertieft in die Oberflaeche)
 lbl_enc_off = 11;    // Abstand Text unter der Encoder-Achse (Richtung Vorderkante)
 lbl_ch_z     = 15;    // Hoehe der "CH"-Beschriftung auf der Frontwand (Textmitte)
 // OLED 0.96" 128x64 laut Datenblatt: Platine 27.3 x 27.3 (+-0.5), aktive Flaeche 21.74 x 10.86,
@@ -128,9 +128,9 @@ module top()
         snap_features(groove = true);
         controls_cut();
         usb_cutout();
+        labels();
     }
     oled_frame();
-    labels();
 }
 
 // Stege von jedem Schraubdom zur naechsten Seitenwand (x) und zur Front-/Rueckwand (y)
@@ -180,7 +180,7 @@ module controls_cut()
             cube([oled_win[0], oled_win[1], 20], center = true);
 }
 
-// Beschriftung (erhaben): Amp/Off/Flt und time/trig/pre unter den Encodern, CH auf der Frontwand
+// Beschriftung (vertieft, fett): Amp/Off/Flt und time/trig/pre unter den Encodern, CH auf der Frontwand
 module labels()
 {
     emboss_label("Amp/Off/Flt",   enc_s - lbl_enc_off, W / 2 - enc_pitch / 2);
@@ -191,21 +191,21 @@ module labels()
     front_label("run/stop", W / 2 + 1.5 * btn_pitch);
 }
 
-// Text erhaben auf der senkrechten Frontwand, mittig bei x
+// Text vertieft in die senkrechte Frontwand, mittig bei x
 module front_label(txt, x)
 {
-    translate([x, 0.3, lbl_ch_z])
+    translate([x, lbl_depth, lbl_ch_z])
         rotate([90, 0, 0])
             linear_extrude(lbl_depth + 0.3)
                 text(txt, size = lbl_size, halign = "center", valign = "center",
                      font = "Liberation Sans:style=Bold");
 }
 
-// Text, mittig bei Abstand s von der Vorderkante, erhaben auf der Schraege
+// Text, mittig bei Abstand s von der Vorderkante, vertieft in die Schraege
 module emboss_label(txt, s, x)
 {
     on_slope(s, x)
-        translate([0, 0, -0.3])
+        translate([0, 0, -lbl_depth])
             linear_extrude(lbl_depth + 0.3)
                 text(txt, size = lbl_size, halign = "center", valign = "center",
                      font = "Liberation Sans:style=Bold");
