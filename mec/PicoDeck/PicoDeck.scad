@@ -10,7 +10,8 @@
 $fn = 48;
 
 // ---- Auswahl ----
-part = "both";   // [both:Oberteil + Bodenplatte nebeneinander, assembly:zusammengebaut, top:nur Oberteil, bottom:nur Bodenplatte]
+part = "both";   // [both:Oberteil + Bodenplatte nebeneinander, assembly:zusammengebaut, top:nur Oberteil (inkl. Beschriftung), housing:nur Oberteil ohne Beschriftung, labels:nur Beschriftung (Einlage), bottom:nur Bodenplatte]
+lbl_color = "red";   // Farbe der Beschriftung (Vorschau / farbiger 3MF-Export)
 
 // ---- Gehaeuse ----
 W  = 120;   // Breite
@@ -53,8 +54,8 @@ enc_d   = 7.3;
 enc_s   = 36;
 enc_pitch = 44;
 // Beschriftung
-lbl_size    = 3.5;     // Texthoehe
-lbl_depth   = 0.7;   // Gravurtiefe (Text vertieft in die Oberflaeche)
+lbl_size    = 4.2;     // Texthoehe (3.5 + 20 %)
+lbl_depth   = 0.7;   // Dicke der Text-Einlage (buendig mit der Oberflaeche)
 lbl_enc_off = 11;    // Abstand Text unter der Encoder-Achse (Richtung Vorderkante)
 lbl_ch_z     = 15;    // Hoehe der "CH"-Beschriftung auf der Frontwand (Textmitte)
 // OLED 0.96" 128x64 laut Datenblatt: Platine 27.3 x 27.3 (+-0.5), aktive Flaeche 21.74 x 10.86,
@@ -91,12 +92,19 @@ screws = [[post_in, post_in], [W - post_in, post_in],
 
 if (part == "both") {
     top();
+    label_inlay();
     translate([W + 15, 0, plate_t]) bottom();
 } else if (part == "assembly") {
     top();
+    label_inlay();
     bottom();
 } else if (part == "top") {
     top();
+    label_inlay();
+} else if (part == "housing") {
+    top();
+} else if (part == "labels") {
+    label_inlay();
 } else {
     translate([0, 0, plate_t]) bottom();
 }
@@ -128,7 +136,7 @@ module top()
         snap_features(groove = true);
         controls_cut();
         usb_cutout();
-        labels();
+        labels(0.3);   // Tasche fuer die Text-Einlage
     }
     oled_frame();
 }
@@ -180,33 +188,40 @@ module controls_cut()
             cube([oled_win[0], oled_win[1], 20], center = true);
 }
 
-// Beschriftung (vertieft, fett): Amp/Off/Flt und time/trig/pre unter den Encodern, CH auf der Frontwand
-module labels()
+// Farbige Text-Einlage: fuellt die Tasche exakt und schliesst buendig mit der Oberflaeche ab
+module label_inlay()
 {
-    emboss_label("Amp/Off/Flt",   enc_s - lbl_enc_off, W / 2 - enc_pitch / 2);
-    emboss_label("time/trig/pre", enc_s - lbl_enc_off, W / 2 + enc_pitch / 2);
+    color(lbl_color) labels(0);
+}
+
+// Beschriftung (fett): Amp/Off/Flt und t/trig/pre unter den Encodern, CH auf der Frontwand
+// ext = Ueberstand ueber die Oberflaeche (0.3 fuer die Tasche, 0 fuer die buendige Einlage)
+module labels(ext = 0)
+{
+    emboss_label("Amp/Off/Flt",   enc_s - lbl_enc_off, W / 2 - enc_pitch / 2, ext);
+    emboss_label("t/trig/pre", enc_s - lbl_enc_off, W / 2 + enc_pitch / 2, ext);
     // Frontwand (liest man von vorne): CH unter Taster 1, trig CH unter Taster 3, run/stop unter Taster 4
-    front_label("CH",       W / 2 - 1.5 * btn_pitch);
-    front_label("trig CH",  W / 2 + 0.5 * btn_pitch);
-    front_label("run/stop", W / 2 + 1.5 * btn_pitch);
+    front_label("CH",       W / 2 - 1.5 * btn_pitch, ext);
+    front_label("trig CH",  W / 2 + 0.5 * btn_pitch, ext);
+    front_label("run/stop", W / 2 + 1.5 * btn_pitch, ext);
 }
 
 // Text vertieft in die senkrechte Frontwand, mittig bei x
-module front_label(txt, x)
+module front_label(txt, x, ext = 0)
 {
     translate([x, lbl_depth, lbl_ch_z])
         rotate([90, 0, 0])
-            linear_extrude(lbl_depth + 0.3)
+            linear_extrude(lbl_depth + ext)
                 text(txt, size = lbl_size, halign = "center", valign = "center",
                      font = "Liberation Sans:style=Bold");
 }
 
 // Text, mittig bei Abstand s von der Vorderkante, vertieft in die Schraege
-module emboss_label(txt, s, x)
+module emboss_label(txt, s, x, ext = 0)
 {
     on_slope(s, x)
         translate([0, 0, -lbl_depth])
-            linear_extrude(lbl_depth + 0.3)
+            linear_extrude(lbl_depth + ext)
                 text(txt, size = lbl_size, halign = "center", valign = "center",
                      font = "Liberation Sans:style=Bold");
 }
